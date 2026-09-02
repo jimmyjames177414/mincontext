@@ -19,7 +19,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from conftest import SCHEMA_DIR
+from conftest import EXAMPLE_DIR, SCHEMA_DIR
 
 REQUIRED_TOP_LEVEL_FILES = (
     "manifest.json",
@@ -134,6 +134,32 @@ def test_every_trial_references_an_intervention_that_was_written_down(
     known = {i["id"] for i in interventions}
     referenced = {t["intervention_id"] for t in trials}
     assert referenced <= known, f"dangling intervention ids: {sorted(referenced - known)}"
+
+
+def test_show_json_emits_valid_cxs_context_units(registry: Registry[Any]) -> None:
+    """`mincontext show --json` is the one place ContextUnits leave the process.
+
+    Nothing else validated them, so the vendored context-unit schema is the authority on
+    which `kind` values are legal rather than a constant in the code that could drift.
+    """
+    import io
+
+    from mincontext.cli import main
+
+    stream = io.StringIO()
+    assert (
+        main(["show", str(EXAMPLE_DIR / "trace.json"), "--levels", "2", "--json"], out=stream) == 0
+    )
+    units = json.loads(stream.getvalue())["units"]
+    assert len(units) > 100, "the example should decompose into plenty of units"
+
+    validator = validator_for("context-unit", registry)
+    kinds = set()
+    for unit in units:
+        validator.validate(unit)
+        kinds.add(unit["kind"])
+    assert {"system", "message", "document", "tool_schema", "tool_result", "memory"} <= kinds
+    assert {"paragraph", "sentence"} <= kinds
 
 
 def test_the_example_trace_validates_against_its_own_schema(

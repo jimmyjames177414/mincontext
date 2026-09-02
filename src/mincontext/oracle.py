@@ -117,10 +117,6 @@ class CallBudget:
             )
         self.used += 1
 
-    @property
-    def exhausted(self) -> bool:
-        return self.max_calls is not None and self.used >= self.max_calls
-
 
 TrialSink = Callable[[Trial, Outcome], None]
 
@@ -173,7 +169,6 @@ class Oracle:
         self.n = trials
         self.k = threshold
         self.m = rounds if stats_mode == "mxn" else 1
-        self.p = threshold / trials
         self.stats_mode = stats_mode
         self.stochastic = stochastic
         self.experiment_id = experiment_id or new_ulid()

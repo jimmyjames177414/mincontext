@@ -26,7 +26,7 @@ from .cache import ResponseCache
 from .cxs import ModelDescriptor, new_ulid
 from .errors import BaselineNotReproducedError, BudgetExhausted, MinContextError
 from .oracle import CallBudget, Oracle
-from .package import describe_verification, load_package, write_package
+from .package import PACKAGE_VERSION, describe_verification, load_package, write_package
 from .predicate import FailurePredicate, PredicateSource, load_predicate_file, parse_predicate_arg
 from .providers import Provider
 from .providers.cassette import CassetteProvider
@@ -391,7 +391,7 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
         (results_dir / "report.md").write_text(render_report_md(report), encoding="utf-8")
 
         runner = {
-            "package_version": "0.1",
+            "package_version": PACKAGE_VERSION,
             "provider": descriptor.provider,
             "base_url": descriptor.base_url,
             "model": descriptor.model,

@@ -294,15 +294,6 @@ class ContextTree:
         """Make rendering descend ``depth`` levels below the typed units."""
         self.expanded_depth = max(0, depth)
 
-    def children_of(self, ids: Iterable[str]) -> list[str]:
-        out: list[str] = []
-        for unit_id in ids:
-            unit = self._index.get(unit_id)
-            if unit is None:
-                continue
-            out.extend(c.id for c in unit.children)
-        return out
-
 
 def _child(parent: ContextUnit, suffix: str, kind: str, text: str) -> ContextUnit:
     return ContextUnit(

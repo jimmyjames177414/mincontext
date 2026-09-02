@@ -17,20 +17,6 @@ CXS_VERSION = "0.1"
 
 _CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
-UNIT_KINDS: tuple[str, ...] = (
-    "system",
-    "instruction",
-    "message",
-    "document",
-    "tool_schema",
-    "tool_result",
-    "memory",
-    "paragraph",
-    "sentence",
-    "phrase",
-    "token",
-)
-
 
 def new_ulid(now_ms: int | None = None, randomness: int | None = None) -> str:
     """A ULID: 48 bits of millisecond timestamp then 80 random bits, Crockford base32.

@@ -41,7 +41,6 @@ class ResultsWriter:
         self.directory.mkdir(parents=True, exist_ok=True)
         self._trials: IO[str] = (self.directory / "trials.jsonl").open("a", encoding="utf-8")
         self._outcomes: IO[str] = (self.directory / "outcomes.jsonl").open("a", encoding="utf-8")
-        self.trial_count = 0
         self.trials_by_intervention: dict[str, list[dict[str, Any]]] = {}
 
     def record(self, trial: Trial, outcome: Outcome) -> None:
@@ -50,7 +49,6 @@ class ResultsWriter:
         self._trials.flush()
         self._outcomes.write(json.dumps(outcome.to_json()) + "\n")
         self._outcomes.flush()
-        self.trial_count += 1
         self.trials_by_intervention.setdefault(trial.intervention_id, []).append(payload)
 
     def close(self) -> None:

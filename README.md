@@ -97,7 +97,13 @@ verdict   : REPRODUCED (needed 8/10)
 ```
 
 (`-I -S` strips `site-packages` from `sys.path` entirely, so that run proves the claim rather
-than restating it. `experiment_id` is a fresh ULID each run, so that one line will differ.)
+than restating it.)
+
+Two lines above will differ when you run it: `experiment_id` is a fresh ULID every time, and
+the 477 calls are a cold cache. Run it a second time and it reads `model calls 0 (477 cache
+hits)`, because responses are cached by request hash and repeat index. Every other number,
+including the reduction path, is deterministic: the cassette draws from a hash of
+`(seed, prompt, repeat index)` rather than from a random number generator.
 
 ## Install
 
@@ -249,8 +255,8 @@ and makes it small.
 
 ## Not built yet
 
-Each of these is a `help-wanted` issue rather than a stub, because a stub that looks
-implemented is worse than an admitted gap.
+None of these is present as a stub, because a stub that looks implemented is worse than an
+admitted gap. Each will be filed as a `help-wanted` issue; until then this list is the record.
 
 - Token-level reduction (v0.1 stops at sentences).
 - Importers for LangSmith, Langfuse and Phoenix exports.
