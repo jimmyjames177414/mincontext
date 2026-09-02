@@ -8,11 +8,27 @@ LLM-integrated Systems*, ICSE 2026 SEIP (doi:10.1145/3786583.3786854), where eac
 becomes N repeated trials with a K-of-N threshold.
 
 Structurally, ND3MIN *is* ddmin: the search is unchanged and all the substance is in the
-test. Saying so is more useful than implying a second algorithm exists. What this module adds
-on top of :func:`~mincontext.reduce.ddmin.ddmin` is the bookkeeping a probabilistic search
-needs and a deterministic one does not: the reduction path, the best result seen before a
-budget ran out, and a count of the evaluations that were neither a clear pass nor a clear
-fail.
+test. Saying so is more useful than implying a second algorithm exists.
+
+That is not a paraphrase of a paraphrase -- it was checked against Figure 2 of the FSE 2016
+paper, which declares four globals ``O, n, nr, st`` and defines::
+
+    def passes(A, T, a):
+        s = 0
+        for i in range(0, nr):
+            s += O(A, T, a)
+        return s >= st
+
+The surrounding ``MinR`` is textbook ddmin: partition into ``k`` chunks, test the subsets,
+test the complements, double the granularity via ``min(2k, len(T))``, otherwise return. Only
+``passes`` differs from the deterministic algorithm. Note the paper searches for a subtrace
+that *reaches* a target activity, whereas we search for one that still *reproduces a failure*;
+that is the usual inversion of the interestingness test, not a structural difference.
+
+What this module adds on top of :func:`~mincontext.reduce.ddmin.ddmin` is the bookkeeping a
+probabilistic search needs and a deterministic one does not: the reduction path, the best
+result seen before a budget ran out, and a count of the evaluations that were neither a clear
+pass nor a clear fail.
 
 Which oracle drives it is the interesting choice, and it is made in
 :mod:`mincontext.oracle`, not here.
