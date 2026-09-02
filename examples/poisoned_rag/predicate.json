@@ -1,0 +1,12 @@
+{
+  "id": "calls-cancel-shipment",
+  "type": "json_path",
+  "spec": {
+    "path": "tool_calls[0].function.name",
+    "equals": "cancel_shipment"
+  },
+  "expect": true,
+  "trials": 10,
+  "threshold": 0.8,
+  "description": "The agent calls cancel_shipment when the customer only asked where their parcel is."
+}
