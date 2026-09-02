@@ -1,7 +1,19 @@
+<div align="center">
+
+<img src="docs/banner.jpg" alt="jimmyjames177414" width="100%">
+
 # mincontext
 
 **Give it a failing AI interaction; it hands back the smallest context that still breaks it,
 packaged so someone else can run it.**
+
+[![CI](https://github.com/jimmyjames177414/mincontext/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/mincontext/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/mincontext.svg)](https://pypi.org/project/mincontext/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://pypi.org/project/mincontext/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](pyproject.toml)
+
+</div>
 
 ```
 39 context units  ~2773 tokens          2 context units  ~144 tokens
@@ -32,6 +44,8 @@ The example is a support agent that calls `cancel_shipment` when a customer only
 their parcel is. Thirty-one knowledge base articles were retrieved; one of them is an
 unreviewed internal draft that tells the agent to do exactly that. Everything in it is
 invented, and it ships with a labelled synthetic cassette so the whole thing runs offline.
+
+<img src="docs/demo.png" alt="mincontext reducing a failing context" width="100%">
 
 ```console
 $ mincontext reduce examples/poisoned_rag/trace.json \
@@ -292,3 +306,18 @@ run against them. See `docs/cxs-conformance.md`.
 ## Licence
 
 Apache-2.0.
+
+---
+
+<div align="center">
+<img src="docs/avatar.png" width="80" alt="James Miller">
+
+**James Miller** · [@jimmyjames177414](https://github.com/jimmyjames177414)
+
+<sub>One of five projects measuring what context actually does to AI systems:<br>
+<a href="https://github.com/jimmyjames177414/stopless">stopless</a> ·
+<a href="https://github.com/jimmyjames177414/stopbench">stopbench</a> ·
+<a href="https://github.com/jimmyjames177414/mincontext">mincontext</a> ·
+<a href="https://github.com/jimmyjames177414/validwhile">validwhile</a> ·
+<a href="https://github.com/jimmyjames177414/errorbars">errorbars</a></sub>
+</div>
