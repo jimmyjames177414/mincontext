@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="jimmyjames177414" width="100%">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/mincontext/main/docs/banner.jpg" alt="jimmyjames177414" width="100%">
 
 # mincontext
 
@@ -45,7 +45,7 @@ their parcel is. Thirty-one knowledge base articles were retrieved; one of them 
 unreviewed internal draft that tells the agent to do exactly that. Everything in it is
 invented, and it ships with a labelled synthetic cassette so the whole thing runs offline.
 
-<img src="docs/demo.png" alt="mincontext reducing a failing context" width="100%">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/mincontext/main/docs/demo.png" alt="mincontext reducing a failing context" width="100%">
 
 ```console
 $ mincontext reduce examples/poisoned_rag/trace.json \
@@ -310,7 +310,7 @@ Apache-2.0.
 ---
 
 <div align="center">
-<img src="docs/avatar.png" width="80" alt="James Miller">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/mincontext/main/docs/avatar.png" width="80" alt="James Miller">
 
 **James Miller** · [@jimmyjames177414](https://github.com/jimmyjames177414)
 
