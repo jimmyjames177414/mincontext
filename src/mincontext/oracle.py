@@ -34,6 +34,19 @@ it in prose.
 
 ``--stats-mode kofn`` restores the single-round behaviour, so the two can be compared on the
 same failure. It is not the default.
+
+Two honest caveats about this implementation
+--------------------------------------------
+**Verdicts are memoised by subset.** Asking about the same set of surviving units twice
+returns the first answer rather than re-sampling. That is a large cost saving and standard
+practice, but it does mean a lucky verdict is reused rather than getting a second chance to be
+caught. M x N makes a lucky verdict very unlikely in the first place; it does not make it
+impossible.
+
+**The inconclusive count is conservative.** The within-round early exit stops as soon as the
+threshold is unreachable, which can happen before any failure has been observed. Such a round
+is recorded as a plain "did not reproduce" rather than as inconclusive, so the reported
+flakiness fraction is a lower bound on how grey the search really was.
 """
 
 from __future__ import annotations

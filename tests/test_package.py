@@ -294,8 +294,28 @@ def test_the_package_readme_carries_the_rate_and_its_interval(demo_run: dict[str
     readme = (demo_run["package"] / "README.md").read_text(encoding="utf-8")
     assert "95% CI" in readme
     assert "python3 reproduce.py --cassette cassette.json" in readme
-    assert "1-minimal" in readme
     assert "labelled synthetic stand-in" in readme
+    # The default --unit-order is staged, so the package must claim the weaker property.
+    assert "1-minimal *within each unit kind*" in readme
+
+
+def test_a_flat_run_claims_the_stronger_minimality_and_a_partial_one_claims_neither(
+    demo_run: dict[str, Any],
+) -> None:
+    """The package README states the property the run actually has."""
+    from mincontext.package import _minimality_caveat
+
+    staged = json.loads(json.dumps(demo_run["report"]))
+    assert "within each unit kind" in _minimality_caveat(staged)
+
+    flat = json.loads(json.dumps(demo_run["report"]))
+    flat["oracle"]["unit_order"] = "flat"
+    assert _minimality_caveat(flat).startswith("- The reduction is 1-minimal:")
+
+    partial = json.loads(json.dumps(demo_run["report"]))
+    partial["partial"] = True
+    assert "partial" in _minimality_caveat(partial)
+    assert "1-minimal" not in _minimality_caveat(partial)
 
 
 def test_the_template_is_readable_from_installed_package_data() -> None:

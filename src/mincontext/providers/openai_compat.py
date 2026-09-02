@@ -42,6 +42,7 @@ class OpenAICompatProvider:
         params: dict[str, Any] | None = None,
         timeout: float = 120.0,
         max_retries: int = 3,
+        backoff_seconds: float = 1.0,
         extra_headers: dict[str, str] | None = None,
     ) -> None:
         self.name = "openai-compatible"
@@ -50,6 +51,7 @@ class OpenAICompatProvider:
         self.params = dict(params or {})
         self.timeout = timeout
         self.max_retries = max_retries
+        self.backoff_seconds = backoff_seconds
         self._api_key = os.environ.get(api_key_env, "")
         self._api_key_env = api_key_env
         self._extra_headers = dict(extra_headers or {})
@@ -109,8 +111,8 @@ class OpenAICompatProvider:
                     raise ProviderError(f"{self.url} returned {last_error}") from exc
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
                 last_error = str(exc)
-            if attempt < self.max_retries:
-                time.sleep(min(2.0**attempt, 8.0))
+            if attempt < self.max_retries and self.backoff_seconds > 0:
+                time.sleep(min(self.backoff_seconds * 2.0**attempt, 8.0))
         hint = ""
         if not self._api_key:
             hint = f" (no API key found in ${self._api_key_env}; that is fine for a local server)"

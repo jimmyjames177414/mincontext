@@ -128,6 +128,34 @@ def write_package(
     return out
 
 
+def _minimality_caveat(report: dict[str, Any]) -> str:
+    """State the minimality property this run actually has, not the strongest one available.
+
+    ``--unit-order staged`` reduces one kind group at a time, so the result is 1-minimal
+    within each group but not across them: a document that could have been dropped once a
+    tool schema went first will still be here. Saying "1-minimal" flatly would be a slightly
+    stronger claim than the default settings support.
+    """
+    if report.get("partial"):
+        return (
+            "- This reduction is **partial**: the call budget ran out before it finished, so "
+            "it is the smallest context found so far rather than a minimal one."
+        )
+    if report["oracle"].get("unit_order") == "flat":
+        return (
+            "- The reduction is 1-minimal: no single remaining piece can be dropped without "
+            "the failure going away. It is not necessarily the globally smallest failing "
+            "context, which is a property of delta debugging rather than a defect."
+        )
+    return (
+        "- The reduction is 1-minimal *within each unit kind*, which is what "
+        "`--unit-order staged` (the default) gives you: documents were reduced with the tool "
+        "schemas held fixed, and so on. `--unit-order flat` is stronger and costs more calls. "
+        "Neither is the globally smallest failing context; that is a property of delta "
+        "debugging rather than a defect."
+    )
+
+
 def _package_readme(
     report: dict[str, Any], predicate: FailurePredicate, runner: dict[str, Any]
 ) -> str:
@@ -210,8 +238,7 @@ def _package_readme(
         "- A rate is not a guarantee. The interval above is a Wilson score interval over the "
         "trials that were actually run; a different endpoint, quantisation or model version "
         "may not reproduce this at all.",
-        "- The reduction is 1-minimal, meaning no single remaining piece can be dropped. "
-        "It is not necessarily the globally smallest context that fails.",
+        _minimality_caveat(report),
     ]
     if offline:
         lines += [
