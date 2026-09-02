@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cxs:0.1:model-descriptor",
+  "title": "ModelDescriptor",
+  "description": "Identifies what was asked, precisely enough to re-run it.",
+  "type": "object",
+  "required": ["provider", "model", "params"],
+  "properties": {
+    "provider": {
+      "type": "string",
+      "description": "Adapter family, e.g. 'openai-compatible', 'cassette', 'mock'."
+    },
+    "base_url": {
+      "type": ["string", "null"],
+      "description": "Endpoint the request was sent to, or null for offline providers."
+    },
+    "model": { "type": "string" },
+    "params": {
+      "type": "object",
+      "description": "Recorded verbatim. 'seed' is nullable because many providers ignore it.",
+      "properties": {
+        "temperature": { "type": ["number", "null"] },
+        "top_p": { "type": ["number", "null"] },
+        "max_tokens": { "type": ["integer", "null"] },
+        "seed": { "type": ["integer", "null"] }
+      }
+    },
+    "observed_at": { "type": "string", "format": "date-time" }
+  }
+}

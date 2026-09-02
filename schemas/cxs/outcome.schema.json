@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cxs:0.1:outcome",
+  "title": "Outcome",
+  "description": "The scored result of a trial. Separate from Trial so a run can be re-scored without re-calling the model.",
+  "type": "object",
+  "required": ["trial_id", "scorer", "score", "passed"],
+  "properties": {
+    "trial_id": { "type": "string" },
+    "scorer": { "type": "string" },
+    "score": { "type": "number" },
+    "passed": {
+      "type": "boolean",
+      "description": "For MinContext, true means the failure predicate matched, i.e. the bug reproduced."
+    },
+    "detail": { "type": ["object", "null"] }
+  }
+}

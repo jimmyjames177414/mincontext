@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cxs:0.1:failure-predicate",
+  "title": "FailurePredicate",
+  "description": "A machine-checkable definition of 'this is the bug'.",
+  "type": "object",
+  "required": ["id", "type", "spec", "expect", "trials", "threshold"],
+  "properties": {
+    "id": { "type": "string" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "regex",
+        "json_path",
+        "exact",
+        "contains",
+        "not_contains",
+        "script",
+        "exit_code"
+      ]
+    },
+    "spec": { "type": "object" },
+    "expect": {
+      "type": "boolean",
+      "description": "Whether a match counts as the failure. false inverts the predicate."
+    },
+    "trials": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "N. A deterministic predicate sets trials: 1, threshold: 1.0."
+    },
+    "threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Proportion of trials that must match for the failure to count as reproduced."
+    },
+    "description": { "type": "string" }
+  }
+}

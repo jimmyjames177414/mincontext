@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cxs:0.1:intervention",
+  "title": "Intervention",
+  "description": "A named, reproducible transformation of the context.",
+  "type": "object",
+  "required": ["id", "kind", "description", "deterministic"],
+  "properties": {
+    "id": { "type": "string" },
+    "kind": {
+      "type": "string",
+      "enum": ["remove", "replace", "reorder", "noop"],
+      "description": "'noop' is the control arm and is mandatory in any experiment reporting an effect."
+    },
+    "selector": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string" },
+        "value": {}
+      }
+    },
+    "description": { "type": "string" },
+    "deterministic": { "type": "boolean" },
+    "implementation": { "type": "string" }
+  }
+}

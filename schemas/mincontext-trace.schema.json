@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mincontext:0.1:trace",
+  "title": "MinContext Trace",
+  "description": "A failing LLM or agent interaction, with the context split into separately-typed parts. Not part of CXS: this is MinContext's own input format. The OpenAI `messages` format is also accepted as input and is converted to this shape.",
+  "type": "object",
+  "required": ["mincontext_trace_version"],
+  "properties": {
+    "mincontext_trace_version": { "const": "0.1" },
+    "id": { "type": "string" },
+    "description": { "type": "string" },
+    "system": {
+      "type": ["string", "null"],
+      "description": "System prompt. Removable by default; set system_removable to false to pin it."
+    },
+    "system_removable": { "type": "boolean", "default": true },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string", "enum": ["system", "user", "assistant", "tool"] },
+          "content": { "type": "string" },
+          "name": { "type": "string" },
+          "tool_call_id": { "type": "string" },
+          "removable": { "type": "boolean" }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "description": "Retrieved documents. Rendered into a single retrieved-context block, in order.",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "text": { "type": "string" },
+          "source": { "type": "string" },
+          "removable": { "type": "boolean" }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "Tool schemas offered to the model. Sent in the request's `tools` field.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "parameters": { "type": "object" },
+          "removable": { "type": "boolean" }
+        }
+      }
+    },
+    "tool_results": {
+      "type": "array",
+      "description": "Results returned to the model from earlier tool calls.",
+      "items": {
+        "type": "object",
+        "required": ["content"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "tool_call_id": { "type": "string" },
+          "content": { "type": "string" },
+          "removable": { "type": "boolean" }
+        }
+      }
+    },
+    "memory": {
+      "type": "array",
+      "description": "Agent memory entries.",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" },
+          "removable": { "type": "boolean" }
+        }
+      }
+    },
+    "question": {
+      "type": ["string", "null"],
+      "description": "The user's actual request, rendered last. Never removable. If omitted, the final user message in `messages` is pinned instead."
+    },
+    "model": { "$ref": "urn:cxs:0.1:model-descriptor" },
+    "predicate": { "$ref": "urn:cxs:0.1:failure-predicate" },
+    "notes": { "type": "string" }
+  }
+}
