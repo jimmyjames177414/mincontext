@@ -299,6 +299,10 @@ def from_openai_messages(data: Any, *, source_name: str = "<memory>") -> Trace:
 
 
 def _reject_nothing_to_reduce(tree: ContextTree) -> None:
+    if not tree.units:
+        raise TraceLoadError(
+            "this trace holds nothing but the question, so there is no context to reduce"
+        )
     if not tree.removable_ids(0):
         raise TraceLoadError(
             "every context unit is pinned as non-removable, so there is nothing to reduce"

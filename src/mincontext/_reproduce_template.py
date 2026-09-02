@@ -191,7 +191,7 @@ def cassette_answer(
             )
     if len(choices) == 1:
         return choices[0][0]
-    material = "{}|{}|{}".format(seed, digest, repeat_index).encode("utf-8")
+    material = f"{seed}|{digest}|{repeat_index}".encode()
     word = struct.unpack(">Q", hashlib.sha256(material).digest()[:8])[0]
     position = (word / float(1 << 64)) * sum(weight for _, weight in choices)
     running = 0.0
@@ -225,9 +225,9 @@ def http_answer(
     except urllib.error.HTTPError as exc:
         raise SystemExit(
             f"{url} returned HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}"
-        )
+        ) from exc
     except urllib.error.URLError as exc:
-        raise SystemExit(f"{url} is unreachable: {exc}")
+        raise SystemExit(f"{url} is unreachable: {exc}") from exc
     message = (data.get("choices") or [{}])[0].get("message") or {}
     content = message.get("content")
     if isinstance(content, str) and content.strip():
@@ -320,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("predicate : {} ({})".format(predicate["id"], predicate["type"]))
         print("source    : {}".format("cassette " + args.cassette if cassette else args.base_url))
-        print("result    : {}".format(format_rate(failures, args.trials)))
+        print(f"result    : {format_rate(failures, args.trials)}")
         print(
             "verdict   : {} (needed {}/{})".format(
                 "REPRODUCED" if reproduced else "did not reproduce", args.threshold, args.trials

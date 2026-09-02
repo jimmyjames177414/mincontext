@@ -83,19 +83,15 @@ ignore = [
     "SIM108", # ternaries are not always clearer
 ]
 
-[tool.ruff.lint.per-file-ignores]
-# The emitted reproducer is a standalone stdlib-only script; it is data, not library code.
-"src/mincontext/_reproduce_template.py" = ["ALL"]
+[tool.ruff.lint.isort]
+# `conftest` is this repo's test helper module, not a third-party package.
+known-first-party = ["mincontext", "conftest"]
 
 [tool.mypy]
 python_version = "3.10"
 strict = true
 warn_unreachable = true
 files = ["src"]
-
-[[tool.mypy.overrides]]
-module = "mincontext._reproduce_template"
-ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
