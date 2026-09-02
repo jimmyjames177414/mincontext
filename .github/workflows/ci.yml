@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv venv
+      - run: uv pip install -e ".[dev]"
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy --strict src/
+
+  test:
+    name: pytest ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # One each to catch path and platform assumptions.
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install ${{ matrix.python-version }}
+      - run: uv venv --python ${{ matrix.python-version }}
+      - run: uv pip install -e ".[dev]"
+      # No secrets are configured for this workflow, deliberately: if the suite ever needs one,
+      # it is no longer a suite a contributor without an API key can run.
+      - run: uv run pytest -m "not live" -q
+
+  demo:
+    name: the offline demo still does what the README says
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv venv
+      - run: uv pip install -e .
+      - name: reduce
+        run: |
+          uv run mincontext reduce examples/poisoned_rag/trace.json \
+            --predicate-file examples/poisoned_rag/predicate.json \
+            --cassette examples/poisoned_rag/cassette.json \
+            --out ./reproducer --results-dir ./results
+      - name: the emitted reproducer runs on the standard library alone
+        # -I -S removes site-packages from sys.path entirely, so this fails if reproduce.py
+        # ever grows an import it should not have.
+        run: python3 -I -S ./reproducer/reproduce.py --cassette cassette.json
+      - name: a clean install exposes the package
+        run: uv run python -c "import mincontext; print(mincontext.__version__)"
+
+  build:
+    name: build the distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

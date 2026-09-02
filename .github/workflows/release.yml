@@ -1,0 +1,58 @@
+name: Release
+
+# Manual only. Publishing happens when a human decides it should, not when a tag is pushed by
+# accident. Uses PyPI trusted publishing, so there is no API token stored in this repository.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type the version being released, e.g. 0.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv venv
+      - run: uv pip install -e ".[dev]"
+      - name: the checks must pass before anything is published
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy --strict src/
+          uv run pytest -m "not live" -q
+      - name: the version in pyproject must match what was typed
+        run: |
+          uv run python - <<'PY'
+          import os, re, pathlib
+          declared = re.search(r'(?m)^version = "([^"]+)"', pathlib.Path("pyproject.toml").read_text()).group(1)
+          asked = os.environ["ASKED"].strip().lstrip("v")
+          assert declared == asked, f"pyproject says {declared}, you typed {asked}"
+          print("version", declared)
+          PY
+        env:
+          ASKED: ${{ inputs.confirm }}
+      - run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
