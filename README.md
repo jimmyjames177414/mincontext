@@ -24,9 +24,9 @@ packaged so someone else can run it.**
 **The algorithm is not ours.** That is ddmin (Zeller & Hildebrandt) in its nondeterministic
 ND3MIN form (Clapp, Bastani, Anand & Aiken, [FSE 2016](http://web.stanford.edu/~lazaro/lazaro-fse2016-final.pdf)),
 with the interestingness test inverted: it searches for a trace that still *reproduces* a failure
-rather than one that reaches a target. What MinContext adds is the shape — messages, documents,
-tool schemas, tool results and memory as separately typed reduction targets — a reproduction
-package a colleague can execute, and an oracle that does not fall for the
+rather than one that reaches a target. What MinContext adds is the shape: messages, documents,
+tool schemas, tool results and memory become separately typed reduction targets. It also adds a
+reproduction package a colleague can execute, and an oracle that does not fall for the
 [flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers above are the
 literal output of the synthetic offline demo below: no API key, no network, nothing to install.
 
@@ -34,8 +34,8 @@ literal output of the synthetic offline demo below: no API key, no network, noth
 
 An LLM or agent bug report arrives as an 80k-token blob: system prompt, conversation history,
 retrieved documents, tool schemas, tool results, memory. Nobody can act on that. You cannot
-paste it into an issue, you cannot hand it to a colleague, and you cannot tell which of the
-thirty-one retrieved documents actually caused the model to call the wrong tool.
+paste it into an issue, and you cannot tell which of the thirty-one retrieved documents
+actually caused the model to call the wrong tool.
 
 In every other part of software engineering we shrink a failure to a minimal reproducer before
 debugging it. `mincontext` does that for AI context, and gives you back a directory someone
@@ -103,8 +103,7 @@ The whole failing context is now two sentences and a tool name:
 }
 ```
 
-And the emitted package runs on the Python standard library alone. No install, no
-dependencies, no network:
+And the emitted package runs on the Python standard library alone. No install, no network:
 
 ```console
 $ python3 -I -S reproducer/reproduce.py --cassette cassette.json
@@ -134,7 +133,7 @@ uvx --from git+https://github.com/jimmyjames177414/mincontext mincontext --help
 Zero runtime dependencies, on purpose: the install is quick and the reproducer packages it
 emits need nothing at all.
 
-**Everywhere below, `mincontext …` means either of two things that work:** the
+Everywhere below, `mincontext …` means either of two things that work: the
 `uvx --from git+https://github.com/jimmyjames177414/mincontext mincontext …` form above, or
 `uv run mincontext …` inside a clone. The demo is written the second way because it reads
 files from `examples/`, which ships in the source tree rather than the wheel.
@@ -215,13 +214,13 @@ Groce & Holmes ([QRS 2020](https://agroce.github.io/qrs20-2.pdf)) show that this
 
 Their diagnosis is publication bias inside the reducer: a reduction runs hundreds of subset
 evaluations, so sooner or later one of them gets a lucky over-estimate, ddmin accepts it, and
-never backtracks. Their fix - implemented here as the default - is dynamic sampling with M
+never backtracks. Their fix, implemented here as the default, is dynamic sampling with M
 replications: a subset must clear the threshold in **all** M independent rounds, with a cheap
 early exit as soon as one round fails.
 
 `tests/test_flakiness_multiplier.py` runs both modes over the same seeded landscape rather
 than asserting the difference in prose. At those seeds, plain K-of-N returns a degraded
-reproducer - one whose true failure probability is 0.45 rather than 0.995 - in **14 of 40
+reproducer (one whose true failure probability is 0.45 rather than 0.995) in **14 of 40
 runs**; M×N does so in **0 of 40**. Reproduce it with `pytest tests/test_flakiness_multiplier.py`.
 
 `--stats-mode kofn` restores the single-round behaviour so you can compare the two on your own
@@ -231,20 +230,20 @@ failure. It is not the default.
 
 **The algorithm is not ours.** This is an implementation, and saying so plainly is the point.
 
-- **Zeller & Hildebrandt**, *Simplifying and Isolating Failure-Inducing Input* - ddmin, the
+- **Zeller & Hildebrandt**, *Simplifying and Isolating Failure-Inducing Input*: ddmin, the
   algorithm at the centre of this tool.
 - **Clapp, Bastani, Anand & Aiken**, *Minimizing GUI Event Traces*, FSE 2016
-  ([PDF](http://web.stanford.edu/~lazaro/lazaro-fse2016-final.pdf)) - **ND3MIN**, the
+  ([PDF](http://web.stanford.edu/~lazaro/lazaro-fse2016-final.pdf)): **ND3MIN**, the
   nondeterministic variant. It originates here, not in the LLM literature.
 - **Zhu, Mansur, Schäf, Chen, Lepoint & Visser**, *Delta Debugging for LLM-integrated Systems*,
-  ICSE 2026 SEIP ([doi:10.1145/3786583.3786854](https://doi.org/10.1145/3786583.3786854)) -
+  ICSE 2026 SEIP ([doi:10.1145/3786583.3786854](https://doi.org/10.1145/3786583.3786854)):
   adapts ND3MIN to LLMs with an N-trials/K-failures threshold. This is the research version of
   what MinContext does. No tool was released.
-- **Groce & Holmes**, QRS 2020 ([PDF](https://agroce.github.io/qrs20-2.pdf)) - the
+- **Groce & Holmes**, QRS 2020 ([PDF](https://agroce.github.io/qrs20-2.pdf)): the
   flakiness-multiplier result above, and the M×N fix.
-- **DDOR** ([arXiv:2606.03601](https://arxiv.org/abs/2606.03601)) - ddmin over prompts for
+- **DDOR** ([arXiv:2606.03601](https://arxiv.org/abs/2606.03601)): ddmin over prompts for
   minimal refusal-triggering fragments, sidestepping nondeterminism with a guard model.
-- **ContextCite** ([arXiv:2409.00729](https://arxiv.org/abs/2409.00729)) - ablation-based
+- **ContextCite** ([arXiv:2409.00729](https://arxiv.org/abs/2409.00729)): ablation-based
   attribution. Ranks which sources caused a statement; does not search for a minimal failing
   subset.
 
@@ -274,19 +273,19 @@ and makes it small.
 - **Flaky failures may not reduce.** Below roughly 60% reproduction the oracle will mostly
   return "inconclusive", and the report says so rather than guessing. That is the intended
   behaviour, but it means the tool is least useful exactly where debugging is hardest.
-- **1-minimal is not globally minimal.** ddmin guarantees only that no single remaining unit can
+- 1-minimal is not globally minimal. ddmin guarantees only that no single remaining unit can
   be dropped. A smaller failing context may exist. With `--unit-order staged` (the default) it is
   only 1-minimal *within* each unit kind; `--unit-order flat` is stronger and more expensive.
 - **Token counts are estimates.** A four-characters-per-token heuristic, not a tokenizer. Every
   such number is labelled as an estimate. Do not quote them as measurements.
-- **Rendering is normalised.** MinContext rebuilds the request from the unit tree in a fixed
+- Rendering is normalised. MinContext rebuilds the request from the unit tree in a fixed
   layout, which is not byte-identical to your original API call. If that changes behaviour, the
   baseline gate refuses to run rather than minimising a different bug.
-- **The predicate is yours to get right.** A sloppy regex minimises to nonsense, confidently.
+- The predicate is yours to get right. A sloppy regex minimises to nonsense, confidently.
   The tool cannot check that your definition of the failure is the failure you care about.
 - **Text only.** No images, no audio. Multimodal content is refused at load time rather than
   silently dropped.
-- **Removing a unit changes formatting.** Reduction works on semantic units, not bytes, so
+- Removing a unit changes formatting. Reduction works on semantic units, not bytes, so
   tokenisation shifts. Occasionally that matters.
 - **Every number in this README comes from the synthetic offline demo.** There is no benchmark
   here, and no measurement against real production traces. Treat the demo as a worked example,
@@ -302,7 +301,7 @@ admitted gap. Each will be filed as a `help-wanted` issue; until then this list 
 - ProbDD, the probabilistic-model alternative to ddmin.
 - Multi-turn agent loop replay.
 - Cost-optimal trial allocation instead of a fixed N.
-- Reducing tool `parameters` property by property, not just the description.
+- Reducing tool `parameters` property by property; today only the description is reduced.
 - A configurable render template.
 - YAML predicate files (JSON only today, to keep the dependency count at zero).
 
@@ -330,12 +329,12 @@ run against them. See `docs/cxs-conformance.md`.
 
 ## Read next
 
-- [`NOVELTY.md`](NOVELTY.md) - what is and is not new here, sourced, including the claims this
+- [`NOVELTY.md`](NOVELTY.md): what is and is not new here, sourced, including the claims this
   project may not make.
-- [`docs/trace-format.md`](docs/trace-format.md) - the trace format, with a worked example.
-- [`docs/predicates.md`](docs/predicates.md) - all seven predicate types.
-- [`docs/extending.md`](docs/extending.md) - providers, predicates and trace loaders.
-- [`docs/cxs-conformance.md`](docs/cxs-conformance.md) - what a results directory contains.
+- [`docs/trace-format.md`](docs/trace-format.md): the trace format, with a worked example.
+- [`docs/predicates.md`](docs/predicates.md): all seven predicate types.
+- [`docs/extending.md`](docs/extending.md): providers, predicates and trace loaders.
+- [`docs/cxs-conformance.md`](docs/cxs-conformance.md): what a results directory contains.
 
 ## Licence
 
