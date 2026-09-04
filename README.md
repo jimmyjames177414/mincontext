@@ -8,10 +8,9 @@
 packaged so someone else can run it.**
 
 [![CI](https://github.com/jimmyjames177414/mincontext/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/mincontext/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/mincontext.svg)](https://pypi.org/project/mincontext/)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://pypi.org/project/mincontext/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 </div>
 
@@ -22,10 +21,14 @@ packaged so someone else can run it.**
  2 messages, 2 memories, 1 tool result   nothing else
 ```
 
-Those numbers are the literal output of the offline demo below. Run it yourself: no API key, no
-network, nothing to install beyond this package.
-
----
+**The algorithm is not ours.** That is ddmin (Zeller & Hildebrandt) in its nondeterministic
+ND3MIN form (Clapp, Bastani, Anand & Aiken, [FSE 2016](http://web.stanford.edu/~lazaro/lazaro-fse2016-final.pdf)),
+with the interestingness test inverted: it searches for a trace that still *reproduces* a failure
+rather than one that reaches a target. What MinContext adds is the shape — messages, documents,
+tool schemas, tool results and memory as separately typed reduction targets — a reproduction
+package a colleague can execute, and an oracle that does not fall for the
+[flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers above are the
+literal output of the synthetic offline demo below: no API key, no network, nothing to install.
 
 ## Why it exists
 
@@ -45,10 +48,9 @@ their parcel is. Thirty-one knowledge base articles were retrieved; one of them 
 unreviewed internal draft that tells the agent to do exactly that. Everything in it is
 invented, and it ships with a labelled synthetic cassette so the whole thing runs offline.
 
-<img src="https://raw.githubusercontent.com/jimmyjames177414/mincontext/main/docs/demo.png" alt="mincontext reducing a failing context" width="100%">
-
 ```console
-$ mincontext reduce examples/poisoned_rag/trace.json \
+$ git clone https://github.com/jimmyjames177414/mincontext && cd mincontext
+$ uv run mincontext reduce examples/poisoned_rag/trace.json \
     --predicate-file examples/poisoned_rag/predicate.json \
     --cassette examples/poisoned_rag/cassette.json
 
@@ -78,6 +80,8 @@ verifying the reduced context on fresh samples
   results     results/01M1HZTVB8ZB45S7AVW7PA7YF5
   run it      python3 reproducer/reproduce.py --help
 ```
+
+<img src="https://raw.githubusercontent.com/jimmyjames177414/mincontext/main/docs/demo.png" alt="mincontext reducing a failing context" width="100%">
 
 The whole failing context is now two sentences and a tool name:
 
@@ -121,14 +125,19 @@ including the reduction path, is deterministic: the cassette draws from a hash o
 
 ## Install
 
+Nothing here is published to a package index. Run it straight from the repository:
+
 ```bash
-uvx mincontext --help          # no clone, no install
-pipx run mincontext --help
-pip install mincontext
+uvx --from git+https://github.com/jimmyjames177414/mincontext mincontext --help
 ```
 
-Zero runtime dependencies, on purpose: the install is instant and the reproducer packages it
+Zero runtime dependencies, on purpose: the install is quick and the reproducer packages it
 emits need nothing at all.
+
+**Everywhere below, `mincontext …` means either of two things that work:** the
+`uvx --from git+https://github.com/jimmyjames177414/mincontext mincontext …` form above, or
+`uv run mincontext …` inside a clone. The demo is written the second way because it reads
+files from `examples/`, which ships in the source tree rather than the wheel.
 
 ## Use it on your own failure
 
@@ -162,6 +171,22 @@ Failure predicates: `contains`, `not_contains`, `regex`, `exact`, `json_path`, `
 `exit_code`. See `docs/predicates.md`.
 
 ## How it works
+
+```mermaid
+flowchart TD
+    A["trace.json<br/>system · messages · documents<br/>tool schemas · tool results · memory"] --> B["Decompose into typed units"]
+    B --> C{"Does the failure reproduce<br/>on the FULL context?"}
+    C -- no --> STOP["Abort. Minimising a failure you<br/>cannot reproduce is the fastest<br/>way for this tool to lie to you."]
+    C -- yes --> D["ddmin: drop a subset of units<br/>of one kind"]
+    D --> ORACLE{"Oracle: M rounds of N trials.<br/>Every round must clear K."}
+    ORACLE -- "one round falls short" --> R["Reject the subset<br/>(early exit, no further rounds)"]
+    R --> D
+    ORACLE -- "all M rounds clear" --> KEEP["Keep the smaller context"]
+    KEEP --> LVL{"A finer level left?<br/>units → paragraphs → sentences"}
+    LVL -- yes --> D
+    LVL -- no --> V["Verify on FRESH samples, at a repeat<br/>offset the search never used"]
+    V --> P["Package: minimal request, predicate,<br/>trial parameters, observed failing outputs,<br/>CXS manifest, standalone reproduce.py"]
+```
 
 1. **Decompose.** The context becomes a tree of typed units: `system`, `message`, `document`,
    `tool_schema`, `tool_result`, `memory`, each splittable into paragraphs and sentences.
@@ -303,9 +328,18 @@ It is a *file format*, not a package: nothing here imports them and nothing ther
 The schemas are vendored under `schemas/`, and `tests/test_cxs_conformance.py` validates a real
 run against them. See `docs/cxs-conformance.md`.
 
+## Read next
+
+- [`NOVELTY.md`](NOVELTY.md) - what is and is not new here, sourced, including the claims this
+  project may not make.
+- [`docs/trace-format.md`](docs/trace-format.md) - the trace format, with a worked example.
+- [`docs/predicates.md`](docs/predicates.md) - all seven predicate types.
+- [`docs/extending.md`](docs/extending.md) - providers, predicates and trace loaders.
+- [`docs/cxs-conformance.md`](docs/cxs-conformance.md) - what a results directory contains.
+
 ## Licence
 
-Apache-2.0.
+[Apache-2.0](LICENSE).
 
 ---
 
