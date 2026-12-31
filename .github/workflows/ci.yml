@@ -53,7 +53,9 @@ jobs:
       - run: uv pip install -e ".[dev]"
       # No secrets are configured for this workflow, deliberately: if the suite ever needs one,
       # it is no longer a suite a contributor without an API key can run.
-      - run: uv run pytest -m "not live" -q
+      # Without --python, `uv run` follows .python-version (3.10) and builds a new environment
+      # that has no pytest in it.
+      - run: uv run --python ${{ matrix.python-version }} pytest -m "not live" -q
 
   demo:
     name: the offline demo still does what the README says
