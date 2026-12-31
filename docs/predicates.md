@@ -105,5 +105,5 @@ BASELINE GATE: the failure does not reproduce on the FULL context
 ```
 
 Nine times out of ten that means the predicate does not match what the model actually returns.
-Run `mincontext reduce ... --provider mock` to see a response, or read `trials.jsonl` from a
-previous run: every response the tool has ever seen is in there.
+Read `results/<id>/trials.jsonl`: every response of a run is in there as `response_text`, also when
+the gate stopped it.
