@@ -296,8 +296,6 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
     tree = trace.tree
     predicate = resolve_predicate(args, trace)
     predicate.require_permission(args.allow_script)
-    provider, cassette_path = build_provider(args, trace.model)
-    descriptor = provider.describe()
 
     if args.threshold > args.trials:
         raise MinContextError("--threshold cannot exceed --trials")
@@ -308,6 +306,9 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
 
     if args.dry_run:
         return _dry_run(args, console, out, trace, per_verdict, removable, rounds)
+
+    provider, cassette_path = build_provider(args, trace.model)
+    descriptor = provider.describe()
 
     experiment_id = new_ulid()
     results_dir = Path(args.results_dir) / experiment_id

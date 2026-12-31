@@ -73,6 +73,14 @@ def test_dry_run_costs_the_baseline_exactly_and_bounds_the_rest() -> None:
     assert "Upper bound, not a prediction" in out
 
 
+def test_dry_run_needs_no_address_and_no_model() -> None:
+    """The command the README gives first, before the reader has chosen a model."""
+    trace = str(EXAMPLE_DIR / "trace.json")
+    code, out = run("reduce", trace, "--predicate", "contains:delete_user", "--dry-run")
+    assert code == EXIT_OK
+    assert "no model will be called" in out
+
+
 def test_dry_run_json_is_machine_readable() -> None:
     code, out = run(
         "reduce",
