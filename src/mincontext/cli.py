@@ -479,7 +479,9 @@ def _dry_run(
         "                      Upper bound, not a prediction: ddmin's quadratic worst case\n"
         "                      (n^2 + 3n subset tests) times the calls per verdict, before\n"
         "                      any cache hits or early exits. Real runs are usually far\n"
-        "                      below it. Set --max-calls to cap spending."
+        "                      below it. Whole units only: paragraphs, sentences and the last\n"
+        "                      check on fresh samples come on top. Set --max-calls to cap\n"
+        "                      spending."
     )
     if args.max_calls:
         console.say(f"your cap              {args.max_calls} model calls")

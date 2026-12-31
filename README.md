@@ -145,7 +145,7 @@ llama.cpp's server, OpenRouter, Together, Groq, DeepSeek and OpenAI itself. Choo
 provider is a URL and an environment variable, never a code change.
 
 ```bash
-# Cost it before spending anything
+# Before spending anything: the cost of the gate, and an upper bound for the first level
 mincontext reduce trace.json --predicate 'contains:delete_user' --dry-run
 
 # Reduce it
@@ -269,7 +269,8 @@ and makes it small.
 
 - **It costs real model calls.** Reduction is logarithmic in *rounds* but every round is N
   trials, and the M×N default multiplies that by M. The demo above spent 477 simulated calls on
-  a 39-unit context. Use `--dry-run` and `--max-calls`.
+  a 39-unit context. `--dry-run` bounds the first level only, `--max-calls` caps
+  the whole run.
 - **Flaky failures may not reduce.** Below roughly 60% reproduction the oracle will mostly
   return "inconclusive", and the report says so rather than guessing. That is the intended
   behaviour, but it means the tool is least useful exactly where debugging is hardest.

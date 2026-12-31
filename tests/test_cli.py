@@ -71,6 +71,7 @@ def test_dry_run_costs_the_baseline_exactly_and_bounds_the_rest() -> None:
     assert "no model will be called" in out
     assert "baseline gate         exactly 30 model calls" in out
     assert "Upper bound, not a prediction" in out
+    assert "Whole units only" in out, "the bound leaves out the finer levels and has to say so"
 
 
 def test_dry_run_needs_no_address_and_no_model() -> None:
