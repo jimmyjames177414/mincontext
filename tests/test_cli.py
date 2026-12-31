@@ -149,6 +149,36 @@ def test_the_http_provider_insists_on_a_base_url(capsys: pytest.CaptureFixture[s
     assert "--base-url is required" in capsys.readouterr().err
 
 
+def test_the_package_states_the_threshold_the_run_used(tmp_path: Path) -> None:
+    code, _ = run(
+        "reduce",
+        str(EXAMPLE_DIR / "trace.json"),
+        "--predicate",
+        "json_path:tool_calls[0].function.name==cancel_shipment",
+        "--cassette",
+        str(EXAMPLE_DIR / "cassette.json"),
+        "--trials",
+        "4",
+        "--threshold",
+        "3",
+        "--no-cache",
+        "--out",
+        str(tmp_path / "package"),
+        "--results-dir",
+        str(tmp_path / "results"),
+    )
+    assert code == EXIT_OK
+
+    def read(name: str) -> dict[str, Any]:
+        data: dict[str, Any] = json.loads((tmp_path / "package" / name).read_text("utf-8"))
+        return data
+
+    runner = read("runner.json")
+    assert (runner["trials"], runner["threshold"]) == (4, 3)
+    for predicate in (read("predicate.json"), read("expected.json")["predicate"]):
+        assert (predicate["trials"], predicate["threshold"]) == (4, 0.75)
+
+
 def test_a_threshold_above_the_trial_count_is_rejected(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

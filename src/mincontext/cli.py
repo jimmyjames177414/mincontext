@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -299,6 +300,9 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
 
     if args.threshold > args.trials:
         raise MinContextError("--threshold cannot exceed --trials")
+    # The predicate is written into the package, so it has to carry the settings of this run.
+    rate = args.threshold / max(args.trials, 1)
+    predicate = replace(predicate, trials=args.trials, threshold=rate)
 
     rounds = args.mxn_rounds if args.stats_mode == "mxn" else 1
     per_verdict = args.trials * rounds
