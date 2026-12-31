@@ -269,8 +269,8 @@ and makes it small.
 
 - **It costs real model calls.** Reduction is logarithmic in *rounds* but every round is N
   trials, and the M×N default multiplies that by M. The demo above spent 477 simulated calls on
-  a 39-unit context. `--dry-run` bounds the first level only, `--max-calls` caps
-  the whole run.
+  a 39-unit context. `--dry-run` bounds the first level only, `--max-calls` caps the whole
+  run.
 - **Flaky failures may not reduce.** Below roughly 60% reproduction the oracle will mostly
   return "inconclusive", and the report says so rather than guessing. That is the intended
   behaviour, but it means the tool is least useful exactly where debugging is hardest.
@@ -288,9 +288,9 @@ and makes it small.
   silently dropped.
 - Removing a unit changes formatting. Reduction works on semantic units, not bytes, so
   tokenisation shifts. Occasionally that matters.
-- **Every number in this README comes from the synthetic offline demo.** There is no benchmark
-  here, and no measurement against real production traces. Treat the demo as a worked example,
-  not evidence about how much of your context is irrelevant.
+- **Every number in this README, except in the video, comes from the synthetic offline
+  demo.** There is no benchmark here, and no measurement against real production traces. Treat the
+  demo as a worked example, not evidence about how much of your context is irrelevant.
 
 ## Not built yet
 
