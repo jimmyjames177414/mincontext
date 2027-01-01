@@ -14,6 +14,10 @@ packaged so someone else can run it.**
 
 </div>
 
+https://github.com/user-attachments/assets/8391bbf4-5c07-4a22-92bf-a5793fe761ce
+
+<p align="center"><sub>88 seconds: a hotel's AI cancels the room of a guest whose train is late. Deleting the line everybody would blame does not help; <code>mincontext</code> takes the handbook apart until the line behind it is left. The hotel is made up, the run is real (Claude Haiku 5.5, 31 December 2026, asked once per step). The voices are computer-made.</sub></p>
+
 ```
 39 context units  ~2773 tokens          2 context units  ~144 tokens
 31 documents            ────────────▶   1 document (one sentence of it)
