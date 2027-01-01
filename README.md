@@ -14,6 +14,10 @@ packaged so someone else can run it.**
 
 </div>
 
+https://github.com/user-attachments/assets/8391bbf4-5c07-4a22-92bf-a5793fe761ce
+
+<p align="center"><sub>88 seconds: a hotel's AI cancels the room of a guest whose train is late. Deleting the line everybody would blame does not help; <code>mincontext</code> takes the handbook apart until the line behind it is left. The hotel is made up, the run is real (Claude Haiku 5.5, 31 December 2026, asked once per step). The voices are computer-made.</sub></p>
+
 ```
 39 context units  ~2773 tokens          2 context units  ~144 tokens
 31 documents            ────────────▶   1 document (one sentence of it)
@@ -27,7 +31,7 @@ with the interestingness test inverted: it searches for a trace that still *repr
 rather than one that reaches a target. What MinContext adds is the shape: messages, documents,
 tool schemas, tool results and memory become separately typed reduction targets. It also adds a
 reproduction package a colleague can execute, and an oracle that does not fall for the
-[flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers above are the
+[flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers in that diagram are the
 literal output of the synthetic offline demo below: no API key, no network, nothing to install.
 
 ## Why it exists
@@ -145,7 +149,7 @@ llama.cpp's server, OpenRouter, Together, Groq, DeepSeek and OpenAI itself. Choo
 provider is a URL and an environment variable, never a code change.
 
 ```bash
-# Cost it before spending anything
+# Before spending anything: the cost of the gate, and an upper bound for the first level
 mincontext reduce trace.json --predicate 'contains:delete_user' --dry-run
 
 # Reduce it
@@ -269,7 +273,8 @@ and makes it small.
 
 - **It costs real model calls.** Reduction is logarithmic in *rounds* but every round is N
   trials, and the M×N default multiplies that by M. The demo above spent 477 simulated calls on
-  a 39-unit context. Use `--dry-run` and `--max-calls`.
+  a 39-unit context. `--dry-run` bounds the first level only, `--max-calls` caps the whole
+  run.
 - **Flaky failures may not reduce.** Below roughly 60% reproduction the oracle will mostly
   return "inconclusive", and the report says so rather than guessing. That is the intended
   behaviour, but it means the tool is least useful exactly where debugging is hardest.
@@ -287,9 +292,9 @@ and makes it small.
   silently dropped.
 - Removing a unit changes formatting. Reduction works on semantic units, not bytes, so
   tokenisation shifts. Occasionally that matters.
-- **Every number in this README comes from the synthetic offline demo.** There is no benchmark
-  here, and no measurement against real production traces. Treat the demo as a worked example,
-  not evidence about how much of your context is irrelevant.
+- **Every number in this README, except in the video, comes from the synthetic offline
+  demo.** There is no benchmark here, and no measurement against real production traces. Treat the
+  demo as a worked example, not evidence about how much of your context is irrelevant.
 
 ## Not built yet
 

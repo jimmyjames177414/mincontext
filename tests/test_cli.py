@@ -71,6 +71,15 @@ def test_dry_run_costs_the_baseline_exactly_and_bounds_the_rest() -> None:
     assert "no model will be called" in out
     assert "baseline gate         exactly 30 model calls" in out
     assert "Upper bound, not a prediction" in out
+    assert "Whole units only" in out, "the bound leaves out the finer levels and has to say so"
+
+
+def test_dry_run_needs_no_address_and_no_model() -> None:
+    """The command the README gives first, before the reader has chosen a model."""
+    trace = str(EXAMPLE_DIR / "trace.json")
+    code, out = run("reduce", trace, "--predicate", "contains:delete_user", "--dry-run")
+    assert code == EXIT_OK
+    assert "no model will be called" in out
 
 
 def test_dry_run_json_is_machine_readable() -> None:
@@ -139,6 +148,36 @@ def test_the_http_provider_insists_on_a_base_url(capsys: pytest.CaptureFixture[s
     code, _ = run("reduce", str(EXAMPLE_DIR / "trace.json"), "--predicate", "contains:x")
     assert code == EXIT_ERROR
     assert "--base-url is required" in capsys.readouterr().err
+
+
+def test_the_package_states_the_threshold_the_run_used(tmp_path: Path) -> None:
+    code, _ = run(
+        "reduce",
+        str(EXAMPLE_DIR / "trace.json"),
+        "--predicate",
+        "json_path:tool_calls[0].function.name==cancel_shipment",
+        "--cassette",
+        str(EXAMPLE_DIR / "cassette.json"),
+        "--trials",
+        "4",
+        "--threshold",
+        "3",
+        "--no-cache",
+        "--out",
+        str(tmp_path / "package"),
+        "--results-dir",
+        str(tmp_path / "results"),
+    )
+    assert code == EXIT_OK
+
+    def read(name: str) -> dict[str, Any]:
+        data: dict[str, Any] = json.loads((tmp_path / "package" / name).read_text("utf-8"))
+        return data
+
+    runner = read("runner.json")
+    assert (runner["trials"], runner["threshold"]) == (4, 3)
+    for predicate in (read("predicate.json"), read("expected.json")["predicate"]):
+        assert (predicate["trials"], predicate["threshold"]) == (4, 0.75)
 
 
 def test_a_threshold_above_the_trial_count_is_rejected(

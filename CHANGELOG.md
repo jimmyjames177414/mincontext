@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `--dry-run` no longer asks for `--base-url` and `--model`. It calls no model.
+- `predicate.json` and `expected.json` in a reproducer package give the trials and the threshold
+  of the run. They always said 10 and 0.8.
+- The dry run says that its upper bound covers whole units only, not the finer levels.
+- `docs/trace-format.md` names `system_removable`, the key that pins the system prompt, and
+  `docs/predicates.md` says where to read the model's answers when the baseline gate stops a run.
+
 ## [0.1.0] - 2026-09-02
 
 First release. Nothing here has been used in anger yet; treat the version number literally.

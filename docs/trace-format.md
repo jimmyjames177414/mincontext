@@ -61,8 +61,10 @@ with a full worked example in [`examples/poisoned_rag/`](../examples/poisoned_ra
 
 - **`question`** is the user's actual request. It is never removed. Leave it out and the last
   `user` message in `messages` is pinned instead.
-- **`removable: false`** on any entry pins it too. Use it for the failing tool call, or for a
-  system prompt you know is load-bearing.
+- **`removable: false`** on any entry of a list (`messages`, `documents`, `tools`,
+  `tool_results`, `memory`) pins it too. Use it for the failing tool call.
+- **`system_removable: false`**, beside `system`, pins the system prompt. Use it when you know the
+  prompt is load-bearing.
 - **`predicate`** is optional; `--predicate` and `--predicate-file` override it.
 
 ## The unit tree

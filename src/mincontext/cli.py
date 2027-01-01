@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -296,11 +297,12 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
     tree = trace.tree
     predicate = resolve_predicate(args, trace)
     predicate.require_permission(args.allow_script)
-    provider, cassette_path = build_provider(args, trace.model)
-    descriptor = provider.describe()
 
     if args.threshold > args.trials:
         raise MinContextError("--threshold cannot exceed --trials")
+    # The predicate is written into the package, so it has to carry the settings of this run.
+    rate = args.threshold / max(args.trials, 1)
+    predicate = replace(predicate, trials=args.trials, threshold=rate)
 
     rounds = args.mxn_rounds if args.stats_mode == "mxn" else 1
     per_verdict = args.trials * rounds
@@ -308,6 +310,9 @@ def command_reduce(args: argparse.Namespace, out: TextIO) -> int:
 
     if args.dry_run:
         return _dry_run(args, console, out, trace, per_verdict, removable, rounds)
+
+    provider, cassette_path = build_provider(args, trace.model)
+    descriptor = provider.describe()
 
     experiment_id = new_ulid()
     results_dir = Path(args.results_dir) / experiment_id
@@ -474,7 +479,9 @@ def _dry_run(
         "                      Upper bound, not a prediction: ddmin's quadratic worst case\n"
         "                      (n^2 + 3n subset tests) times the calls per verdict, before\n"
         "                      any cache hits or early exits. Real runs are usually far\n"
-        "                      below it. Set --max-calls to cap spending."
+        "                      below it. Whole units only: paragraphs, sentences and the last\n"
+        "                      check on fresh samples come on top. Set --max-calls to cap\n"
+        "                      spending."
     )
     if args.max_calls:
         console.say(f"your cap              {args.max_calls} model calls")
