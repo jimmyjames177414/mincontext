@@ -27,7 +27,7 @@ with the interestingness test inverted: it searches for a trace that still *repr
 rather than one that reaches a target. What MinContext adds is the shape: messages, documents,
 tool schemas, tool results and memory become separately typed reduction targets. It also adds a
 reproduction package a colleague can execute, and an oracle that does not fall for the
-[flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers above are the
+[flakiness multiplier](#the-oracle-and-why-the-default-is-not-k-of-n). The numbers in that diagram are the
 literal output of the synthetic offline demo below: no API key, no network, nothing to install.
 
 ## Why it exists
